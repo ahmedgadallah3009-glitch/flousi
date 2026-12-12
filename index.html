@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#ffffff">
 <title>فلوسي</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="coins-192.png">
+<link rel="apple-touch-icon" href="coins-192.png">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f4f4,#1a1a1a);--red:light-dark(#d0021b,#ff4d5e)}
 *{box-sizing:border-box;min-width:0}
@@ -119,6 +119,14 @@ summary{font-weight:700;font-size:17px;min-height:44px;display:flex;align-items:
   <div class="acts"><button class="sb dk" type="button" id="saveo">احفظ أرصدة أول الشهر</button><span class="mut" id="omsg"></span></div>
 </details>
 
+<details id="sy"><summary>الربط بجوجل شيت</summary>
+  <div class="note">الحركات بتتبعت لوحدها للشيت أول ما الموبايل يلقط نت. الرابط وكلمة السر بيتحفظوا على الموبايل ده بس.</div>
+  <div class="f"><label class="lb" for="su">رابط الربط (Web app URL)</label><input class="ctl" id="su" dir="ltr" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></div>
+  <div class="f"><label class="lb" for="sk">كلمة السر</label><input class="ctl" id="sk" dir="ltr" autocomplete="off"></div>
+  <div class="acts"><button class="sb dk" type="button" id="ssave">احفظ واربط</button><button class="sb" type="button" id="snow">زامن دلوقتي</button></div>
+  <div class="mut" id="smsg" role="status" style="font-size:14px;margin-top:6px"></div>
+</details>
+
 <details id="bk"><summary>نسخة احتياطية</summary>
   <div class="note">البيانات متخزنة على الموبايل ده بس. نزّل نسخة احتياطية كل فترة واحفظها (درايف أو واتساب لنفسك).</div>
   <div class="acts"><button class="sb dk" type="button" id="exp">نزّل نسخة احتياطية</button>
@@ -143,6 +151,8 @@ let D=null,F={},lastBatch=[];
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 function load(){try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch{D=null}}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch{$('#st').textContent='مش قادر يحفظ! نزّل نسخة احتياطية';return false}}
+function prep(){D.dirty=D.dirty||{};D.dels=D.dels||{}}
+function dirty(id,unmove){prep();D.dirty[id]={ts:Date.now()+Math.random(),unmove:!!unmove||!!(D.dirty[id]&&D.dirty[id].unmove)}}
 const accName=i=>D?.cfg?.accounts?.[i]?.n??'';
 const pName=id=>D.people[id]?.n??'';
 
@@ -181,8 +191,8 @@ function save(){
   const old=F.id?D.tx[F.id]:null;
   const doc={d,t:F.t,a:+F.a,v,ds:$('#fs').value.trim(),it:hi?F.it:'',p:lp?F.p:'',to:F.t==='tr'?+F.to:'',n:old?!!old.n:false,ts:old?.ts||Date.now()};
   if(old?.nb)doc.nb=old.nb;
-  const id=F.id||newId(),was=!!F.id;D.tx[id]=doc;D.lastA=+F.a;
-  if(!store())return;
+  const id=F.id||newId(),was=!!F.id;D.tx[id]=doc;D.lastA=+F.a;dirty(id);
+  if(!store())return;sync();
   blank();renderAll();$('#ok').textContent=(was?'اتعدلت ✓':'اتسجلت ✓ — '+fmt(v));setTimeout(()=>$('#ok').textContent='',3000);$('#fv').focus();
 }
 
@@ -243,8 +253,8 @@ $('#save').onclick=save;
 $('#editbar').addEventListener('click',e=>{
   if(e.target.id==='cancel'){blank();return}
   if(e.target.id==='del'){const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='متأكد؟';b.style.background='var(--red)';b.style.color='#fff';return}
-    delete D.tx[F.id];store();blank();renderAll();$('#ok').textContent='اتمسحت'}
-  if(e.target.id==='unmove'){D.tx[F.id].n=false;store();blank();renderAll();$('#ok').textContent='رجعت لـ"لسه مااتنقلتش"'}
+    prep();delete D.tx[F.id];delete D.dirty[F.id];D.dels[F.id]=1;store();blank();renderAll();sync();$('#ok').textContent='اتمسحت'}
+  if(e.target.id==='unmove'){D.tx[F.id].n=false;dirty(F.id,true);store();blank();renderAll();sync();$('#ok').textContent='رجعت لـ"لسه مااتنقلتش"'}
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-edit]');if(!b)return;const t=D.tx[b.dataset.edit];if(!t)return;
@@ -265,8 +275,8 @@ $('#done').onclick=()=>{
   if(!ids.length){$('#cmsg').textContent='انسخ الصفوف الأول، وبعد ما تلصقهم دوس هنا.';return}
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`أكّد: ${ids.length} حركة اتلصقت في الإكسيل`;b.classList.add('dk');return}
   delete b.dataset.sure;b.textContent='اتنقلوا ✓';b.classList.remove('dk');
-  const nb=Date.now();for(const id of ids){D.tx[id].n=true;D.tx[id].nb=nb}
-  store();lastBatch=[];$('#tsv').hidden=true;renderAll();$('#cmsg').textContent=`${ids.length} حركة اتعلمت إنها اتنقلت ✓`;
+  const nb=Date.now();for(const id of ids){D.tx[id].n=true;D.tx[id].nb=nb;dirty(id)}
+  store();sync();lastBatch=[];$('#tsv').hidden=true;renderAll();$('#cmsg').textContent=`${ids.length} حركة اتعلمت إنها اتنقلت ✓`;
 };
 $('#addp2').onclick=()=>{
   const i=$('#np2'),m=$('#np2msg'),n=i.value.trim();if(!n){m.textContent='اكتب الاسم';return}
@@ -298,18 +308,50 @@ async function importFile(file,msgEl){
   try{const j=JSON.parse(await file.text());const x=j.data||j;
     if(!valid(x)){msgEl.textContent='الملف ده مش ملف بيانات فلوسي';return}
     if(D&&Object.keys(D.tx).length&&!confirm('الملف ده هيحل محل كل البيانات اللي على الموبايل. أكمل؟'))return;
-    D=x;store();start();msgEl.textContent='اتفتح ✓';
+    const keepSync=D&&D.sync;D=x;if(!D.sync&&keepSync)D.sync=keepSync;prep();for(const id of Object.keys(D.tx))if(!D.dirty[id])dirty(id);store();start();sync();msgEl.textContent='اتفتح ✓';
   }catch{msgEl.textContent='مش قادر أقرا الملف'}
 }
 $('#imp1').addEventListener('change',e=>{if(e.target.files[0])importFile(e.target.files[0],$('#werr'))});
 $('#imp2').addEventListener('change',e=>{if(e.target.files[0])importFile(e.target.files[0],$('#bmsg'));e.target.value=''});
 
+let syncing=false;
+function syncStatus(){if(!D)return;prep();const n=Object.keys(D.dirty).length+Object.keys(D.dels).length;
+  let t=navigator.onLine===false?'من غير نت ✓':'';
+  if(D.sync&&D.sync.url){t=n?(n+' حركة مستنية تتبعت للشيت'):(D.lastSync?'متزامن ✓ '+new Date(D.lastSync).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):t)}
+  $('#st').textContent=t}
+async function sync(manual){
+  if(!D||!D.sync||!D.sync.url){if(manual)$('#smsg').textContent='اكتب رابط الربط الأول';syncStatus();return}
+  if(syncing)return;prep();
+  const ids=Object.keys(D.dirty).slice(0,150),dels=Object.keys(D.dels).slice(0,150);
+  syncing=true;
+  try{
+    const snap={};ids.forEach(id=>snap[id]=D.dirty[id].ts);
+    const rows=ids.filter(id=>D.tx[id]).map(id=>{const t=D.tx[id];return{id,unmove:!!D.dirty[id].unmove,r:{d:t.d,ds:t.ds||'',type:TL[t.t],it:t.it||'',acc:accName(t.a),to:t.t==='tr'?accName(t.to):'',person:(t.t==='out'||t.t==='in')?pName(t.p):'',v:t.v,n:!!t.n}}});
+    const res=await fetch(D.sync.url,{method:'POST',body:JSON.stringify({token:D.sync.token,rows,dels})});
+    const j=await res.json();
+    if(!j.ok){$('#smsg').textContent=j.error==='token'?'كلمة السر غلط':'الشيت رد بخطأ: '+(j.error||'');return}
+    ids.forEach(id=>{if(D.dirty[id]&&D.dirty[id].ts===snap[id])delete D.dirty[id]});
+    dels.forEach(id=>delete D.dels[id]);
+    for(const id of (j.moved||[]))if(D.tx[id]&&!D.tx[id].n&&!D.dirty[id])D.tx[id].n=true;
+    D.lastSync=Date.now();store();renderAll();
+    if(manual)$('#smsg').textContent='اتزامن ✓';
+    if(Object.keys(D.dirty).length||Object.keys(D.dels).length)setTimeout(()=>sync(),500);
+  }catch(e){if(manual)$('#smsg').textContent='مش قادر يوصل للشيت. اتأكد من النت والرابط.'}
+  finally{syncing=false;syncStatus()}
+}
+$('#ssave').onclick=()=>{const u=$('#su').value.trim(),k=$('#sk').value.trim();
+  if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){$('#smsg').textContent='الرابط لازم يبدأ بـ https://script.google.com ويخلص بـ /exec';return}
+  if(!k){$('#smsg').textContent='اكتب كلمة السر';return}
+  D.sync={url:u,token:k};if(!D.syncInit){for(const id of Object.keys(D.tx))dirty(id);D.syncInit=1}store();sync(true)};
+$('#snow').onclick=()=>sync(true);
+addEventListener('online',()=>sync());setInterval(()=>sync(),60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
 function start(){
   if(!D){$('#welcome').hidden=false;$('#app').hidden=true;return}
-  $('#welcome').hidden=true;$('#app').hidden=false;blank();renderAll();renderSettings();
-  $('#st').textContent=navigator.onLine?'':'من غير نت ✓';
+  $('#welcome').hidden=true;$('#app').hidden=false;prep();blank();renderAll();renderSettings();
+  if(D.sync){$('#su').value=D.sync.url;$('#sk').value=D.sync.token}syncStatus();sync();
 }
-addEventListener('online',()=>$('#st').textContent='');addEventListener('offline',()=>$('#st').textContent='من غير نت ✓');
+addEventListener('offline',syncStatus);
 load();start();
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
