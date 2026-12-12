@@ -5,7 +5,7 @@
   "description": "مصاريفك وحساباتك وسلفك وأصولك في مكان واحد",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./?v=8",
+  "start_url": "./?v=9",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
