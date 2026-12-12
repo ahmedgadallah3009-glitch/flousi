@@ -731,7 +731,7 @@ function renderJard(full){
     $('#jgroups').innerHTML=JD.groups.map((g,gi)=>`<div class="jg" data-g="${gi}"><div class="jh"><input class="ctl" data-gn="${gi}" value="${esc(g.n)}" aria-label="اسم الخانة" translate="no">${JD.groups.length>1?`<button class="x" type="button" data-gdel="${gi}" aria-label="امسح الخانة">×</button>`:''}</div>
       <div class="jb"><label for="jb-${gi}"><b>إجمالي رزم</b></label><input class="ctl n" id="jb-${gi}" data-b="${gi}" inputmode="decimal" placeholder="0" value="${g.b||''}"></div>
       <div class="jsep"><span>فلوس سايبة</span></div>
-      ${ds.map(d=>`<div class="jr"><span class="dn n" translate="no">${dn(d)}</span><span class="xx">×</span><input class="ctl n" data-q="${gi}|${d}" inputmode="numeric" placeholder="0" value="${g.q[d]||''}" aria-label="${dn(d)}"><span class="st n" id="st-${gi}-${String(d).replace('.','_')}"></span></div>`).join('')}
+      ${ds.map(d=>`<div class="jr"><span class="dn n" translate="no">${dn(d)}</span><span class="xx">×</span><input class="ctl n" data-jq="${gi}|${d}" inputmode="numeric" placeholder="0" value="${g.q[d]||''}" aria-label="${dn(d)}"><span class="st n" id="st-${gi}-${String(d).replace('.','_')}"></span></div>`).join('')}
       <div class="jt"><span>إجمالي الخانة</span><span class="n" id="gt-${gi}"></span></div></div>`).join('')}
   updJard();
 }
@@ -860,7 +860,7 @@ $('#hero').addEventListener('click',()=>{if(hid())showUnlock()});
 $('#phero').addEventListener('click',()=>{if(hid())showUnlock()});
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){const v=g.dataset.go;if(v==='add'&&!F.id){}go(v,{open:g.dataset.open});return}
-  const q=e.target.closest('[data-q]');if(q){blank();F.t=q.dataset.q;drawForm();backTo='home';go('add');return}
+  const q=e.target.closest('#qa [data-q]');if(q){blank();F.t=q.dataset.q;drawForm();backTo='home';go('add');return}
   const pp=e.target.closest('[data-person]');if(pp){blank();F.t='out';F.p=pp.dataset.person;drawForm();backTo='ppl';go('add');return}
 });
 $('#gomore').onclick=()=>go('more');
@@ -892,7 +892,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('click',e=>{const j=e.target.closest('[data-jard]');if(j)openJard(+j.dataset.jard)});
 document.addEventListener('keydown',e=>{const j=e.target.closest&&e.target.closest('[data-jard]');if(j&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openJard(+j.dataset.jard)}});
 $('#jback').onclick=()=>go('home');
-$('#jgroups').addEventListener('input',e=>{const q=e.target.dataset.q,gn=e.target.dataset.gn;
+$('#jgroups').addEventListener('input',e=>{const q=e.target.dataset.jq,gn=e.target.dataset.gn;
   if(q){const [gi,d]=q.split('|');const v=e.target.value.replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'');if(v!==e.target.value)e.target.value=v;if(v)JD.groups[gi].q[d]=+v;else delete JD.groups[gi].q[d];updJard()}
   if(gn!==undefined){JD.groups[gn].n=e.target.value}
   const bi=e.target.dataset.b;if(bi!==undefined){const raw=e.target.value.trim();const v=raw===''?0:calc(raw);JD.groups[bi].b=isNaN(v)?0:v;updJard()}});
