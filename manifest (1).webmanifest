@@ -1,0 +1,16 @@
+{
+  "name": "فلوسي",
+  "id": "./",
+  "short_name": "فلوسي",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?v=4",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {"src": "coins-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "coins-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

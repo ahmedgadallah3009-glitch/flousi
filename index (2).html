@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>فلوسي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="coins-192.png">
+<link rel="apple-touch-icon" href="coins-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f4f4,#1a1a1a);--red:light-dark(#d0021b,#ff4d5e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",Roboto,Tahoma,sans-serif;overflow-x:clip;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+.n{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.mut{color:var(--mut)}.neg{color:var(--red)}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:3px solid var(--ink);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.top h1{margin:0;font-size:22px}
+#st{font-size:13px;color:var(--mut)}
+main{max-width:560px;margin:0 auto;padding:8px 16px}
+h2{font-size:18px;margin:30px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 small{font-size:14px;font-weight:400;color:var(--mut)}
+.f{margin:12px 0}.lb{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border:1px solid var(--ink);background:var(--bg);border-radius:4px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--mut);border-radius:4px;background:var(--bg);font-size:16px}
+.amt{font-size:30px;font-weight:700;text-align:end;min-height:60px}
+.pb{min-height:52px;padding:10px 22px;border:0;border-radius:4px;background:var(--red);color:#fff;font-weight:700;font-size:17px;cursor:pointer}
+.sb{min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:4px;background:none;cursor:pointer}
+.dk{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:is(.ctl,.chip,.pb,.sb,.row):focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.err{color:var(--red);font-size:14px;min-height:1.4em}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.edit{background:var(--soft);padding:8px 12px;border-inline-start:4px solid var(--red);font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:8px}
+.tile{background:var(--bg);padding:10px 12px;min-height:64px}
+.tile .k{font-size:13px;color:var(--mut)}.tile .val{font-size:20px;font-weight:700}
+.tile.wide{grid-column:1/-1;background:var(--soft)}
+.pr{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:start;cursor:pointer}
+.row .t{font-weight:500}.row .s{font-size:13px;color:var(--mut)}
+.row .v{font-weight:700;font-size:17px}
+.day{margin-top:14px;font-size:14px;color:var(--mut);display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:3px}
+.empty{padding:22px 0;text-align:center;color:var(--mut)}
+.note{background:var(--soft);padding:12px 14px;font-size:14px;margin:10px 0;border-inline-start:4px solid var(--ink)}
+.warn{border-inline-start-color:var(--red)}
+ol.steps{padding-inline-start:20px;margin:8px 0;font-size:15px}
+ol.steps li{margin:4px 0}
+textarea.ctl{font-size:16px;min-height:100px}
+#tsv{font-family:ui-monospace,monospace;font-size:13px;direction:ltr}
+details{margin-top:24px;border-top:2px solid var(--ink);padding-top:8px}
+summary{font-weight:700;font-size:17px;min-height:44px;display:flex;align-items:center;cursor:pointer}
+#bal details{margin-top:0;border-top:0;padding-top:0}#bal summary{font-size:15px;font-weight:500}
+.ob{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px;align-items:center;padding:4px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><h1>فلوسي</h1><span id="st"></span></header>
+<main>
+<section id="welcome" hidden>
+  <div class="note warn">أول مرة: افتح ملف البيانات اللي بعتهولك Claude (ملف ‎.json‎) عشان تتحط الأرصدة والأشخاص.</div>
+  <label class="pb" style="display:inline-flex;align-items:center" for="imp1">افتح ملف البيانات</label>
+  <input type="file" id="imp1" accept=".json,application/json" hidden>
+  <div class="err" id="werr"></div>
+</section>
+<div id="app" hidden>
+<section id="bal" aria-label="الأرصدة"></section>
+<section id="form" aria-label="حركة جديدة">
+  <div id="editbar"></div>
+  <div class="f"><span class="lb">النوع</span><div class="chips" id="ct"></div></div>
+  <div class="f"><label class="lb" for="fv">المبلغ (ينفع 49+24+10)</label><input class="ctl amt n" id="fv" inputmode="decimal" autocomplete="off" placeholder="0"><div class="mut" id="fvr" style="text-align:end"></div></div>
+  <div class="f"><span class="lb" id="la">الحساب</span><div class="chips" id="ca"></div></div>
+  <div class="f" id="wto" hidden><span class="lb">إلى حساب</span><div class="chips" id="cto"></div></div>
+  <div class="f" id="wit" hidden><span class="lb">البند</span><div class="chips" id="cit"></div></div>
+  <div class="f" id="wp" hidden><label class="lb" for="fp">الشخص</label><select class="ctl" id="fp"></select><div class="mut" id="ph" style="font-size:13px;margin-top:4px"></div>
+    <div class="grid2" style="margin-top:8px"><input class="ctl" id="np2" autocomplete="off" placeholder="أو اكتب اسم شخص جديد" aria-label="شخص جديد"><button class="sb" type="button" id="addp2">ضيف</button></div><div class="mut" id="np2msg" style="font-size:13px"></div></div>
+  <div class="grid2">
+    <div class="f"><label class="lb" for="fs">البيان (اختياري)</label><input class="ctl" id="fs" autocomplete="off"></div>
+    <div class="f"><label class="lb" for="fd">التاريخ</label><input class="ctl" type="date" id="fd"></div>
+  </div>
+  <div class="err" id="ferr" role="alert"></div>
+  <div class="acts"><button class="pb" id="save" type="button">سجّل</button><span id="ok" class="mut" role="status"></span></div>
+</section>
+
+<h2>لسه مااتنقلتش للإكسيل <small id="pc"></small></h2>
+<div id="pend"></div>
+
+<h2>النقل لملف حركات نقديه</h2>
+<ol class="steps">
+<li>دوس <b>انسخ الصفوف</b>.</li>
+<li>في ملف <b>حركات نقديه</b> بتاع الشهر، شيت <b>الأبلكيشن</b>، اقف على خانة <b>A</b> في أول صف فاضي والصق (Ctrl+V).</li>
+<li>اتأكد إن عمود <b>مراجعة</b> بيقول "تمام"، وإن "صفوف فيها حاجة غلط" صفر، وبعدها دوس <b>اتنقلوا</b> هنا.</li>
+</ol>
+<div id="pwarn"></div>
+<div class="acts">
+  <button class="sb dk" type="button" id="copy">انسخ الصفوف</button>
+  <button class="sb" type="button" id="done">اتنقلوا ✓</button>
+</div>
+<div class="mut" id="cmsg" role="status" style="font-size:14px;margin-top:6px"></div>
+<textarea class="ctl" id="tsv" hidden readonly aria-label="الصفوف للنسخ"></textarea>
+
+<details id="hist"><summary>اللي اتنقل قبل كده</summary><div id="moved"></div></details>
+
+<details id="setb"><summary>البنود والأشخاص</summary>
+  <div class="note">الأشخاص لازم يكونوا نفس الأسماء اللي في شيت <b>سلف</b> (سلمي التانية اسمها هنا "سلمي 2"). بنود الدخل لازم تفضل: مرتب، بونص، ارباح دهب، أخرى.</div>
+  <div class="f"><label class="lb" for="ie">بنود المصروف (كل بند في سطر)</label><textarea class="ctl" id="ie" rows="8"></textarea></div>
+  <div class="f"><label class="lb" for="ii">بنود الدخل</label><textarea class="ctl" id="ii" rows="4"></textarea></div>
+  <div class="acts"><button class="sb dk" type="button" id="saveit">احفظ البنود</button><span class="mut" id="itmsg"></span></div>
+</details>
+
+<details id="openb"><summary>رصيد أول الشهر</summary>
+  <div class="note">أول كل شهر اكتب هنا الأرصدة من ملف الشهر الجديد. الأرصدة اللي فوق بتحسب من التاريخ ده وبس.</div>
+  <div class="f"><label class="lb" for="od">بداية الشهر</label><input class="ctl" type="date" id="od"></div>
+  <div id="oacc"></div><h2 style="font-size:16px">السلف</h2><div id="oppl"></div>
+  <div class="acts"><button class="sb dk" type="button" id="saveo">احفظ أرصدة أول الشهر</button><span class="mut" id="omsg"></span></div>
+</details>
+
+<details id="sy"><summary>الربط بجوجل شيت</summary>
+  <div class="note">الحركات بتتبعت لوحدها للشيت أول ما الموبايل يلقط نت. الرابط وكلمة السر بيتحفظوا على الموبايل ده بس.</div>
+  <div class="f"><label class="lb" for="su">رابط الربط (Web app URL)</label><input class="ctl" id="su" dir="ltr" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></div>
+  <div class="f"><label class="lb" for="sk">كلمة السر</label><input class="ctl" id="sk" dir="ltr" autocomplete="off"></div>
+  <div class="acts"><button class="sb dk" type="button" id="ssave">احفظ واربط</button><button class="sb" type="button" id="snow">زامن دلوقتي</button></div>
+  <div class="mut" id="smsg" role="status" style="font-size:14px;margin-top:6px"></div>
+</details>
+
+<details id="bk"><summary>نسخة احتياطية</summary>
+  <div class="note">البيانات متخزنة على الموبايل ده بس. نزّل نسخة احتياطية كل فترة واحفظها (درايف أو واتساب لنفسك).</div>
+  <div class="acts"><button class="sb dk" type="button" id="exp">نزّل نسخة احتياطية</button>
+  <label class="sb" for="imp2" style="display:inline-flex;align-items:center">افتح نسخة / ملف بيانات</label><input type="file" id="imp2" accept=".json,application/json" hidden></div>
+  <div class="mut" id="bmsg" style="font-size:14px;margin-top:6px"></div>
+</details>
+</div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>{v=Math.round((+v||0)*100)/100;return (v<0?'-':'')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dmy=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+const TYPES=[['exp','مصروف'],['tr','تحويل'],['out','طالع لشخص'],['in','داخل من شخص'],['inc','دخل'],['gb','شراء دهب'],['gs','بيع دهب']];
+const TL=Object.fromEntries(TYPES);
+const PLUS=['inc','in','gs'];
+const KEY='flousi-data';
+let D=null,F={},lastBatch=[];
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+function load(){try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch{D=null}}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch{$('#st').textContent='مش قادر يحفظ! نزّل نسخة احتياطية';return false}}
+function prep(){D.dirty=D.dirty||{};D.dels=D.dels||{}}
+function dirty(id,unmove){prep();D.dirty[id]={ts:Date.now()+Math.random(),unmove:!!unmove||!!(D.dirty[id]&&D.dirty[id].unmove)}}
+const accName=i=>D?.cfg?.accounts?.[i]?.n??'';
+const pName=id=>D.people[id]?.n??'';
+
+function calc(str){
+  let s=String(str||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/[,،\s]/g,'').replace(/^=/,'');
+  if(!/^[-+]?\d*\.?\d+([+-]\d*\.?\d+)*$/.test(s))return NaN;
+  return Math.round(s.match(/[+-]?\d*\.?\d+/g).reduce((a,b)=>a+parseFloat(b),0)*100)/100;
+}
+const chips=(opts,val)=>opts.map(([v,l])=>`<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${String(v)===String(val)}">${esc(l)}</button>`).join('');
+
+function blank(){F={id:null,t:'exp',a:D.lastA??0,to:'',it:'',p:'',d:today()};$('#fv').value='';$('#fs').value='';$('#fd').value=F.d;$('#fvr').textContent='';$('#ferr').textContent='';$('#np2msg').textContent='';drawForm()}
+function drawForm(){
+  const c=D.cfg,t=F.t;
+  $('#editbar').innerHTML=F.id?`<div class="edit"><span>بتعدّل حركة متسجلة</span><span class="acts" style="margin:0"><button class="sb" type="button" id="del">مسح</button><button class="sb" type="button" id="cancel">إلغاء</button></span></div>`:'';
+  $('#ct').innerHTML=chips(TYPES,t);
+  $('#la').textContent=t==='tr'?'من حساب':'الحساب';
+  const accs=c.accounts.map((x,i)=>[i,x.n]);
+  $('#ca').innerHTML=chips(accs,F.a);
+  $('#wto').hidden=t!=='tr';$('#cto').innerHTML=chips(accs,F.to);
+  const items=t==='exp'?c.exp:t==='inc'?c.inc:null;
+  $('#wit').hidden=!items;$('#cit').innerHTML=items?chips(items.map(x=>[x,x]),F.it):'';
+  const lp=t==='out'||t==='in';$('#wp').hidden=!lp;
+  if(lp){const ppl=Object.entries(D.people).sort((a,b)=>a[1].n.localeCompare(b[1].n,'ar'));
+    $('#fp').innerHTML=`<option value="">اختار…</option>`+ppl.map(([id,p])=>`<option value="${esc(id)}" ${id===F.p?'selected':''}>${esc(p.n)}</option>`).join('');
+    $('#ph').textContent=t==='out'?'طالع لشخص: سلّفته، أو دفعت عنه، أو رجعتله.':'داخل من شخص: رجّعلك، أو إنت اتسلفت منه.'}
+}
+function showCalc(){const v=$('#fv').value,r=calc(v);$('#fvr').textContent=v&&/\d[+-]/.test(v)&&!isNaN(r)?'= '+fmt(r):''}
+
+function save(){
+  F.p=$('#fp').value||F.p;const v=calc($('#fv').value),d=$('#fd').value,e=$('#ferr');
+  const lp=F.t==='out'||F.t==='in',hi=F.t==='exp'||F.t==='inc';
+  const miss=isNaN(v)||v<=0?'اكتب مبلغ صحيح':!d?'اختار التاريخ':(F.a===''||F.a===undefined)?'اختار الحساب':
+    F.t==='tr'&&F.to===''?'اختار الحساب المحوَّل له':F.t==='tr'&&+F.to===+F.a?'الحسابين لازم يكونوا مختلفين':
+    hi&&!F.it?'اختار البند':lp&&!F.p?'اختار الشخص':'';
+  if(miss){e.textContent=miss;return}
+  const old=F.id?D.tx[F.id]:null;
+  const doc={d,t:F.t,a:+F.a,v,ds:$('#fs').value.trim(),it:hi?F.it:'',p:lp?F.p:'',to:F.t==='tr'?+F.to:'',n:old?!!old.n:false,ts:old?.ts||Date.now()};
+  if(old?.nb)doc.nb=old.nb;
+  const id=F.id||newId(),was=!!F.id;D.tx[id]=doc;D.lastA=+F.a;dirty(id);
+  if(!store())return;sync();
+  blank();renderAll();$('#ok').textContent=(was?'اتعدلت ✓':'اتسجلت ✓ — '+fmt(v));setTimeout(()=>$('#ok').textContent='',3000);$('#fv').focus();
+}
+
+const all=()=>Object.entries(D.tx).map(([id,t])=>({id,...t})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.ts||0)-(b.ts||0));
+const pending=()=>all().filter(t=>!t.n);
+function detail(t){if(t.t==='tr')return accName(t.a)+' ← '+accName(t.to);if(t.t==='out'||t.t==='in')return pName(t.p)+' · '+accName(t.a);return (t.it?t.it+' · ':'')+accName(t.a)}
+function row(t){const sg=t.t==='tr'?0:(PLUS.includes(t.t)?1:-1);
+  return `<button class="row" type="button" data-edit="${esc(t.id)}"><span><span class="t">${esc(t.ds||TL[t.t])}</span><br><span class="s">${esc(TL[t.t])} · ${esc(detail(t))}</span></span><span class="v n ${sg<0?'neg':''}">${sg<0?'-':''}${fmt(t.v)}</span></button>`}
+function byDay(list){const g={};for(const t of list)(g[t.d]=g[t.d]||[]).push(t);
+  return Object.entries(g).sort((a,b)=>a[0]<b[0]?1:-1).map(([d,ts])=>`<div class="day"><span>${dmy(d)}</span><span>مصروف: <span class="n">${fmt(ts.filter(t=>t.t==='exp').reduce((s,t)=>s+t.v,0))}</span></span></div>${ts.slice().reverse().map(row).join('')}`).join('')}
+function renderLists(){
+  const p=pending();
+  $('#pc').textContent=p.length?p.length+' حركة':'';
+  $('#pend').innerHTML=p.length?byDay(p):'<div class="empty">كله اتنقل ✓</div>';
+  const unknown=[...new Set(p.filter(t=>t.p&&D.people[t.p]?.isNew).map(t=>pName(t.p)))];
+  $('#pwarn').innerHTML=unknown.length?`<div class="note warn">قبل ما تلصق: اتأكد إن ${unknown.map(esc).join('، ')} ليه صف في شيت <b>سلف</b> بمعادلات الأبلكيشن.</div>`:'';
+  const mv=all().filter(t=>t.n).slice(-60);
+  $('#moved').innerHTML=(mv.length?byDay(mv):'<div class="empty">لسه مانقلتش حاجة</div>')+(mv.length?'<p class="mut" style="font-size:13px">دوس على أي حركة عشان تعدلها أو ترجعها لـ"لسه مااتنقلتش".</p>':'');
+}
+function balances(){
+  const c=D.cfg,od=c.open||'',acc=c.accounts.map(a=>+a.o||0),pb={};
+  for(const [id,p] of Object.entries(D.people))pb[id]=+p.o||0;
+  for(const t of Object.values(D.tx)){if(od&&t.d<od)continue;const v=+t.v||0;
+    if(t.t==='tr'){acc[t.a]-=v;acc[t.to]+=v;continue}
+    acc[t.a]+=PLUS.includes(t.t)?v:-v;
+    if(t.p&&pb[t.p]!==undefined){if(t.t==='out')pb[t.p]+=v;if(t.t==='in')pb[t.p]-=v}}
+  return {acc,pb};
+}
+function renderBal(){
+  const {acc,pb}=balances(),lt=Object.values(pb).reduce((a,b)=>a+b,0);
+  const N=v=>`<span class="n ${v<-0.004?'neg':''}">${fmt(v)}</span>`;
+  const open=$('#bal details')?.open;
+  const ppl=Object.entries(pb).sort((a,b)=>(D.people[a[0]].n||'').localeCompare(D.people[b[0]].n||'','ar'));
+  $('#bal').innerHTML=`<div class="tiles">${D.cfg.accounts.map((a,i)=>`<div class="tile"><div class="k">${esc(a.n)}</div><div class="val">${N(acc[i])}</div></div>`).join('')}
+  <div class="tile wide"><div class="k">صافي السلف</div><div class="val">${N(lt)}</div></div></div>
+  <details ${open?'open':''}><summary>رصيد السلف لكل شخص</summary>${ppl.map(([id,v])=>`<div class="pr"><span>${esc(D.people[id].n)} <span class="mut" style="font-size:13px">${Math.round(v)>0?'ليك عنده':Math.round(v)<0?'عليك ليه':'خالص'}</span></span>${N(v)}</div>`).join('')}</details>`;
+}
+function renderSettings(){
+  $('#ie').value=(D.cfg.exp||[]).join('\n');$('#ii').value=(D.cfg.inc||[]).join('\n');
+  $('#od').value=D.cfg.open||'';
+  $('#oacc').innerHTML=D.cfg.accounts.map((a,i)=>`<div class="ob"><label for="oa${i}">${esc(a.n)}</label><input class="ctl n" id="oa${i}" inputmode="decimal" value="${esc(a.o)}"></div>`).join('');
+  $('#oppl').innerHTML=Object.entries(D.people).sort((a,b)=>a[1].n.localeCompare(b[1].n,'ar')).map(([id,p])=>`<div class="ob"><label for="op-${esc(id)}">${esc(p.n)}</label><input class="ctl n" id="op-${esc(id)}" data-pid="${esc(id)}" inputmode="decimal" value="${esc(p.o??0)}"></div>`).join('');
+}
+function renderAll(){renderBal();renderLists()}
+
+const xrow=t=>[t.d,t.ds||'',TL[t.t],t.it||'',accName(t.a),t.t==='tr'?accName(t.to):'',(t.t==='out'||t.t==='in')?pName(t.p):'',t.v];
+const clean=s=>String(s).replace(/[\t\r\n]+/g,' ');
+
+/* ---------- events */
+$('#ct').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;F.t=b.dataset.v;F.it='';F.p='';drawForm()});
+$('#ca').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;F.a=+b.dataset.v;drawForm()});
+$('#cto').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;F.to=+b.dataset.v;drawForm()});
+$('#cit').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;F.it=b.dataset.v;drawForm()});
+$('#fp').addEventListener('change',e=>F.p=e.target.value);
+$('#fv').addEventListener('input',showCalc);
+$('#fv').addEventListener('keydown',e=>{if(e.key==='Enter')save()});
+$('#save').onclick=save;
+$('#editbar').addEventListener('click',e=>{
+  if(e.target.id==='cancel'){blank();return}
+  if(e.target.id==='del'){const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='متأكد؟';b.style.background='var(--red)';b.style.color='#fff';return}
+    prep();delete D.tx[F.id];delete D.dirty[F.id];D.dels[F.id]=1;store();blank();renderAll();sync();$('#ok').textContent='اتمسحت'}
+  if(e.target.id==='unmove'){D.tx[F.id].n=false;dirty(F.id,true);store();blank();renderAll();sync();$('#ok').textContent='رجعت لـ"لسه مااتنقلتش"'}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-edit]');if(!b)return;const t=D.tx[b.dataset.edit];if(!t)return;
+  F={id:b.dataset.edit,t:t.t,a:t.a,to:t.to===''?'':t.to,it:t.it||'',p:t.p||'',d:t.d};
+  $('#fv').value=t.v;$('#fs').value=t.ds||'';$('#fd').value=t.d;$('#ferr').textContent='';drawForm();
+  if(t.n)$('#editbar').insertAdjacentHTML('beforeend','<div class="edit" style="margin-top:6px"><span>الحركة دي اتنقلت للإكسيل. لو عدلتها، عدّلها في الإكسيل كمان.</span><button class="sb" type="button" id="unmove">رجّعها لسه مااتنقلتش</button></div>');
+  scrollTo({top:0,behavior:'smooth'});
+});
+$('#copy').onclick=async()=>{
+  const p=pending();if(!p.length){$('#cmsg').textContent='مافيش حاجة تتنقل';return}
+  lastBatch=p.map(t=>t.id);
+  const txt=p.map(t=>xrow(t).map(clean).join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(txt);$('#tsv').hidden=true;$('#cmsg').textContent=`اتنسخ ${p.length} صف. الصقهم في خانة A في أول صف فاضي في شيت الأبلكيشن.`}
+  catch{const ta=$('#tsv');ta.value=txt;ta.hidden=false;ta.focus();ta.select();$('#cmsg').textContent='النسخ التلقائي ماشتغلش: الصفوف متعلمة في الخانة دي، اعمل نسخ (Copy) يدوي.'}
+};
+$('#done').onclick=()=>{
+  const b=$('#done'),ids=lastBatch.filter(id=>D.tx[id]&&!D.tx[id].n);
+  if(!ids.length){$('#cmsg').textContent='انسخ الصفوف الأول، وبعد ما تلصقهم دوس هنا.';return}
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`أكّد: ${ids.length} حركة اتلصقت في الإكسيل`;b.classList.add('dk');return}
+  delete b.dataset.sure;b.textContent='اتنقلوا ✓';b.classList.remove('dk');
+  const nb=Date.now();for(const id of ids){D.tx[id].n=true;D.tx[id].nb=nb;dirty(id)}
+  store();sync();lastBatch=[];$('#tsv').hidden=true;renderAll();$('#cmsg').textContent=`${ids.length} حركة اتعلمت إنها اتنقلت ✓`;
+};
+$('#addp2').onclick=()=>{
+  const i=$('#np2'),m=$('#np2msg'),n=i.value.trim();if(!n){m.textContent='اكتب الاسم';return}
+  const ex=Object.entries(D.people).find(([,p])=>p.n===n);
+  if(ex){F.p=ex[0];i.value='';drawForm();m.textContent='الاسم موجود، واتختار';return}
+  const id=newId();D.people[id]={n,c:'غير مصنف',o:0,isNew:true};store();F.p=id;i.value='';drawForm();renderAll();renderSettings();
+  m.textContent='اتضاف واتختار. لازم يتضاف صف ليه في شيت سلف في الإكسيل كمان.';
+};
+$('#saveit').onclick=()=>{
+  const sp=s=>[...new Set(s.split('\n').map(x=>x.trim()).filter(Boolean))];const ex=sp($('#ie').value),inc=sp($('#ii').value);
+  if(!ex.length||!inc.length){$('#itmsg').textContent='لازم بند واحد على الأقل';return}
+  D.cfg.exp=ex;D.cfg.inc=inc;store();blank();$('#itmsg').textContent='اتحفظت.';
+};
+$('#saveo').onclick=()=>{
+  const od=$('#od').value;if(!od){$('#omsg').textContent='اختار بداية الشهر';return}
+  const accs=D.cfg.accounts.map((a,i)=>calc($('#oa'+i).value));
+  const ppl=[...document.querySelectorAll('[data-pid]')].map(x=>[x.dataset.pid,x.value.trim()===''?0:calc(x.value)]);
+  if(accs.some(isNaN)||ppl.some(([,v])=>isNaN(v))){$('#omsg').textContent='فيه رقم مش مظبوط';return}
+  D.cfg.open=od;accs.forEach((v,i)=>D.cfg.accounts[i].o=v);for(const [id,v] of ppl)D.people[id].o=v;
+  store();renderAll();$('#omsg').textContent='اتحفظت ✓';
+};
+$('#exp').onclick=()=>{
+  const blob=new Blob([JSON.stringify({type:'flousi-backup',saved:new Date().toISOString(),data:D},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='فلوسي نسخة '+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+  $('#bmsg').textContent='اتنزلت. احفظها في مكان آمن.';
+};
+function valid(x){return x&&x.cfg&&Array.isArray(x.cfg.accounts)&&x.cfg.accounts.length===4&&x.people&&typeof x.people==='object'&&x.tx&&typeof x.tx==='object'}
+async function importFile(file,msgEl){
+  try{const j=JSON.parse(await file.text());const x=j.data||j;
+    if(!valid(x)){msgEl.textContent='الملف ده مش ملف بيانات فلوسي';return}
+    if(D&&Object.keys(D.tx).length&&!confirm('الملف ده هيحل محل كل البيانات اللي على الموبايل. أكمل؟'))return;
+    const keepSync=D&&D.sync;D=x;if(!D.sync&&keepSync)D.sync=keepSync;prep();for(const id of Object.keys(D.tx))if(!D.dirty[id])dirty(id);store();start();sync();msgEl.textContent='اتفتح ✓';
+  }catch{msgEl.textContent='مش قادر أقرا الملف'}
+}
+$('#imp1').addEventListener('change',e=>{if(e.target.files[0])importFile(e.target.files[0],$('#werr'))});
+$('#imp2').addEventListener('change',e=>{if(e.target.files[0])importFile(e.target.files[0],$('#bmsg'));e.target.value=''});
+
+let syncing=false;
+function syncStatus(){if(!D)return;prep();const n=Object.keys(D.dirty).length+Object.keys(D.dels).length;
+  let t=navigator.onLine===false?'من غير نت ✓':'';
+  if(D.sync&&D.sync.url){t=n?(n+' حركة مستنية تتبعت للشيت'):(D.lastSync?'متزامن ✓ '+new Date(D.lastSync).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):t)}
+  $('#st').textContent=t}
+async function sync(manual){
+  if(!D||!D.sync||!D.sync.url){if(manual)$('#smsg').textContent='اكتب رابط الربط الأول';syncStatus();return}
+  if(syncing)return;prep();
+  const ids=Object.keys(D.dirty).slice(0,150),dels=Object.keys(D.dels).slice(0,150);
+  syncing=true;
+  try{
+    const snap={};ids.forEach(id=>snap[id]=D.dirty[id].ts);
+    const rows=ids.filter(id=>D.tx[id]).map(id=>{const t=D.tx[id];return{id,unmove:!!D.dirty[id].unmove,r:{d:t.d,ds:t.ds||'',type:TL[t.t],it:t.it||'',acc:accName(t.a),to:t.t==='tr'?accName(t.to):'',person:(t.t==='out'||t.t==='in')?pName(t.p):'',v:t.v,n:!!t.n}}});
+    const res=await fetch(D.sync.url,{method:'POST',body:JSON.stringify({token:D.sync.token,rows,dels})});
+    const j=await res.json();
+    if(!j.ok){$('#smsg').textContent=j.error==='token'?'كلمة السر غلط':'الشيت رد بخطأ: '+(j.error||'');return}
+    ids.forEach(id=>{if(D.dirty[id]&&D.dirty[id].ts===snap[id])delete D.dirty[id]});
+    dels.forEach(id=>delete D.dels[id]);
+    for(const id of (j.moved||[]))if(D.tx[id]&&!D.tx[id].n&&!D.dirty[id])D.tx[id].n=true;
+    D.lastSync=Date.now();store();renderAll();
+    if(manual)$('#smsg').textContent='اتزامن ✓';
+    if(Object.keys(D.dirty).length||Object.keys(D.dels).length)setTimeout(()=>sync(),500);
+  }catch(e){if(manual)$('#smsg').textContent='مش قادر يوصل للشيت. اتأكد من النت والرابط.'}
+  finally{syncing=false;syncStatus()}
+}
+$('#ssave').onclick=()=>{const u=$('#su').value.trim(),k=$('#sk').value.trim();
+  if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){$('#smsg').textContent='الرابط لازم يبدأ بـ https://script.google.com ويخلص بـ /exec';return}
+  if(!k){$('#smsg').textContent='اكتب كلمة السر';return}
+  D.sync={url:u,token:k};if(!D.syncInit){for(const id of Object.keys(D.tx))dirty(id);D.syncInit=1}store();sync(true)};
+$('#snow').onclick=()=>sync(true);
+addEventListener('online',()=>sync());setInterval(()=>sync(),60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+function start(){
+  if(!D){$('#welcome').hidden=false;$('#app').hidden=true;return}
+  $('#welcome').hidden=true;$('#app').hidden=false;prep();blank();renderAll();renderSettings();
+  if(D.sync){$('#su').value=D.sync.url;$('#sk').value=D.sync.token}syncStatus();sync();
+}
+addEventListener('offline',syncStatus);
+load();start();
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
