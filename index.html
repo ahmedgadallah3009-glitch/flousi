@@ -728,11 +728,14 @@ const assetVal=x=>(+x.g>0&&goldP(+x.k||21))?(+x.g)*goldP(+x.k||21):(+x.v||0);
 const goldAuto=()=>S.cfg?.gold?.auto!==false;
 let gBusy=false,gTried=false;
 const EG_SRC='https://goldbullioneg.com/';
-const PROXIES=[u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://corsproxy.io/?url='+encodeURIComponent(u)];
+const PROXIES=[[u=>'https://api.allorigins.win/get?url='+encodeURIComponent(u),'json'],[u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u),'text'],[u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),'text'],[u=>'https://corsproxy.io/?url='+encodeURIComponent(u),'text'],[u=>'https://thingproxy.freeboard.io/fetch/'+u,'text']];
+const tfetch=(u,ms)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||9000);return fetch(u,{cache:'no-store',signal:c.signal}).finally(()=>clearTimeout(t))};
 function parseEgGold(html){const txt=String(html).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' ');
   const pk={};for(const k of [24,21,18]){const m=txt.match(new RegExp('عيار\\s*'+k+'\\s+([\\d,]+(?:\\.\\d+)?)\\s+([\\d,]+(?:\\.\\d+)?)'));if(m){const a=+m[1].replace(/,/g,''),b=+m[2].replace(/,/g,'');if(a>500&&b>500)pk[k]=Math.min(a,b)}}
   return pk[24]&&pk[21]?pk:null}
-async function fetchEgGold(){if(base()!=='EGP')return null;for(const px of PROXIES){try{const res=await fetch(px(EG_SRC),{cache:'no-store'});if(!res.ok)continue;const pk=parseEgGold(await res.text());if(pk)return pk}catch{}}return null}
+async function fetchEgGold(){if(base()!=='EGP')return null;
+  if(window.__goldViaScript){try{const pk=await window.__goldViaScript();if(pk&&pk[24]&&pk[21])return pk}catch{}}
+  for(const [px,kind] of PROXIES){try{const res=await tfetch(px(EG_SRC));if(!res.ok)continue;const body=kind==='json'?((await res.json()).contents||''):await res.text();const pk=parseEgGold(body);if(pk)return pk}catch{}}return null}
 async function fetchGold(manual){
   if(gBusy||!S.cfg)return;gBusy=true;if(manual)$('#gmsg').textContent='بيجيب السعر…';
   try{const pk=await fetchEgGold();
@@ -1150,6 +1153,8 @@ $('#ssave').onclick=()=>{const u=$('#su').value.trim(),k=$('#sk').value.trim();
   const first=!SY.url;SY.url=u;SY.token=k;if(first&&!SY.migrated){for(const key of Object.keys(LocalDB.dump()))if(key.startsWith('me/lists/tx/'))SY.dirty[key.split('/').pop()]={ts:Date.now()+Math.random(),unmove:false}}
   saveSY();syncNow(true)};
 $('#snow').onclick=()=>syncNow(true);
+window.__goldViaScript=async()=>{if(!SY.url||navigator.onLine===false)return null;const c=new AbortController();const t=setTimeout(()=>c.abort(),15000);
+  try{const res=await fetch(SY.url,{method:'POST',body:JSON.stringify({token:SY.token,action:'gold'}),signal:c.signal});const j=await res.json();return j&&j.ok&&j.pk?{24:+j.pk[24],21:+j.pk[21],18:+j.pk[18]}:null}finally{clearTimeout(t)}};
 if(SY.url){$('#su').value=SY.url;$('#sk').value=SY.token||''}
 addEventListener('online',()=>syncNow(false));addEventListener('offline',syncStatus);setInterval(()=>syncNow(false),60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow(false)});
