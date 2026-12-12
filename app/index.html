@@ -1098,6 +1098,9 @@ $('#impf0').onchange=async e=>{const f=e.target.files[0],m=$('#impm0');e.target.
   catch{m.textContent='الملف ده مش نسخة احتياطية من فلوسي'}};
 $('#impgo').onclick=()=>{if(!IMP)return;LocalDB.load(IMP.store);IMP=null;$('#impgo').hidden=true;$('#impm').textContent='اترجعت ✓';unlocked=false;F={};go('home')};
 showLastBak();
+const GOLD_URL='https://script.google.com/macros/s/AKfycbyPbJMD0pSKbEnAS5l-nCHnGt828_L4anM_9uxOehCk-7O0zHLlFOzOo7UYmahGpKcINA/exec';
+window.__goldViaScript=async()=>{if(navigator.onLine===false)return null;const c=new AbortController();const t=setTimeout(()=>c.abort(),15000);
+  try{const res=await fetch(GOLD_URL+'?gold=1',{cache:'no-store',signal:c.signal});const j=await res.json();return j&&j.ok&&j.pk?{24:+j.pk[24],21:+j.pk[21],18:+j.pk[18]}:null}finally{clearTimeout(t)}};
 
 /* ------------ data */
 (async()=>{
