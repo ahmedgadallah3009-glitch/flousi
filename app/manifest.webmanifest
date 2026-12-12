@@ -1,0 +1,19 @@
+{
+  "name": "فلوسي",
+  "short_name": "فلوسي",
+  "id": "./",
+  "description": "مصاريفك وحساباتك وسلفك وأصولك في مكان واحد",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?v=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d2a22",
+  "theme_color": "#0f4535",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
